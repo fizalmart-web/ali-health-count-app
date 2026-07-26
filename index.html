@@ -6,7 +6,7 @@
     <title>Muhammad Ali - Pro Health Hub</title>
     
     <!-- iPhone Home Screen App Icon & PWA Meta Tags -->
-    <link rel="apple-touch-icon" href="UWHD5422.jpg">
+    <link rel="apple-touch-icon" href="uwhd5422.JPG">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Ali Health Hub">
@@ -31,14 +31,17 @@
             <div class="absolute -right-10 -top-10 w-32 h-32 bg-indigo-500/10 rounded-full blur-2xl"></div>
             <div class="flex justify-between items-center">
                 <div class="flex items-center space-x-3.5">
-                    <img src="UWHD5422.jpg" alt="Muhammad Ali" onerror="this.src='https://via.placeholder.com/150/18181b/a1a1aa?text=Ali'" class="w-14 h-14 rounded-full object-cover border-2 border-indigo-500/60 shadow-lg">
+                    <img src="uwhd5422.JPG" alt="Muhammad Ali" onerror="this.src='https://via.placeholder.com/150/18181b/a1a1aa?text=Ali'" class="w-14 h-14 rounded-full object-cover border-2 border-indigo-500/60 shadow-lg">
                     <div>
                         <span class="text-[10px] font-semibold tracking-wider text-indigo-400 uppercase bg-indigo-950/60 px-2.5 py-1 rounded-full border border-indigo-800/50">Pro iOS Hub • Dubai HVAC</span>
                         <h1 class="text-xl font-bold tracking-tight text-white mt-1">Muhammad Ali</h1>
                         <p class="text-xs text-zinc-400">28 Years • 5'2" • 59 kg</p>
                     </div>
                 </div>
-                <div id="current-date" class="text-[11px] font-medium bg-zinc-900/80 border border-zinc-800 px-3 py-1.5 rounded-xl text-zinc-300"></div>
+                <div class="flex flex-col items-end space-y-1.5">
+                    <div id="current-date" class="text-[10px] font-medium bg-zinc-900/80 border border-zinc-800 px-2.5 py-1 rounded-xl text-zinc-300"></div>
+                    <button onclick="requestNotificationPermission()" class="bg-indigo-900/60 border border-indigo-700/50 text-[10px] text-indigo-200 px-2.5 py-1 rounded-xl font-semibold shadow-sm transition hover:bg-indigo-800/60">🔔 Notifications</button>
+                </div>
             </div>
         </header>
 
@@ -56,6 +59,34 @@
             <p id="recovery-status-text" class="text-xs text-zinc-300 relative z-10">Target Minimum: 80%</p>
         </div>
 
+        <!-- 🤖 Live Conversational AI Health Agent (Chat Box) -->
+        <div class="glass rounded-2xl p-4 sm:p-5 space-y-3 shadow-lg border border-indigo-500/40">
+            <div class="flex items-center justify-between border-b border-zinc-800 pb-3">
+                <div class="flex items-center space-x-2">
+                    <span class="text-lg">🤖</span>
+                    <div>
+                        <h3 class="text-xs font-bold text-indigo-400 uppercase tracking-wider">Ali's AI Health Coach</h3>
+                        <p class="text-[10px] text-zinc-400">Mujh se khul kar baat karein, main sun raha hoon</p>
+                    </div>
+                </div>
+                <button onclick="startVoiceInput()" id="mic-btn" class="bg-indigo-950/80 border border-indigo-700/60 text-indigo-300 hover:bg-indigo-900 text-xs px-3 py-1.5 rounded-xl font-semibold flex items-center space-x-1.5 transition shadow-sm">
+                    <span>🎙️</span>
+                    <span id="mic-text">Bol kar batayein</span>
+                </button>
+            </div>
+
+            <!-- Scrollable Chat Messages Container -->
+            <div id="chat-messages" class="h-64 overflow-y-auto space-y-3 pr-1 text-xs text-zinc-200 flex flex-col">
+                <!-- Messages populated dynamically -->
+            </div>
+
+            <!-- Chat Input & Send -->
+            <div class="flex gap-2 pt-2 border-t border-zinc-800/80">
+                <input type="text" id="ai-agent-input" placeholder="Yahan baat karein ya mic dabayein..." onkeypress="handleKeyPress(event)" class="w-full bg-zinc-950/80 border border-zinc-800 rounded-xl p-3 text-xs text-zinc-200 focus:outline-none focus:border-indigo-500 transition">
+                <button onclick="processAIAgentInput()" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-4 rounded-xl text-xs transition shadow-md">Send</button>
+            </div>
+        </div>
+
         <!-- 🧠 Daily Feedback & Smart Recovery Tips -->
         <div class="glass rounded-2xl p-5 space-y-4 shadow-lg border border-indigo-500/20">
             <h3 class="text-xs font-bold text-indigo-400 uppercase tracking-wider">🧠 Daily Feedback & Smart Tips</h3>
@@ -71,7 +102,7 @@
                 <div class="flex items-start space-x-2.5">
                     <span class="text-lg">💡</span>
                     <div>
-                        <h4 class="text-[11px] font-bold text-indigo-300">Recovery Tip for You:</h4>
+                        <h4 class="text-[11px] font-bold text-indigo-300">Agent Recommendation:</h4>
                         <p id="ai-recovery-tip" class="text-[11px] text-zinc-300 mt-1 leading-relaxed">Apna daily data enter karein...</p>
                     </div>
                 </div>
@@ -198,10 +229,13 @@
     <script>
         document.getElementById('current-date').innerText = new Date().toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
 
-        let data = JSON.parse(localStorage.getItem('muhammadAliHealthV10')) || {
+        let data = JSON.parse(localStorage.getItem('muhammadAliHealthV15')) || {
             water: 0.0, waterGoal: 2.0, ors: false, tobacco: 0, sleep: 0, sleepTime: '', wakeTime: '',
             meals: [], selectedMealType: 'Breakfast', feedback: 'Fresh', restDay: false,
             night: { seeds: false, skin: false, ispghol: false },
+            chatHistory: [
+                { sender: 'agent', text: "Salam Ali bhai! Main aap ka personal AI health coach hoon. Aaj ki kya routine hai? Mujh se khul kar baat karein!" }
+            ],
             nutrients: {
                 protein: { consumed: 0, goal: 65, unit: 'g' },
                 iron: { consumed: 0, goal: 18, unit: 'mg' },
@@ -213,18 +247,21 @@
         };
 
         function saveData() {
-            localStorage.setItem('muhammadAliHealthV10', JSON.stringify(data));
+            localStorage.setItem('muhammadAliHealthV15', JSON.stringify(data));
             render();
             checkSmartAIWarnings();
             generateRecoveryTip();
         }
 
         function resetAllData() {
-            if (confirm("Kya aap sab data reset kar ke 0 karna chahte hain?")) {
+            if (confirm("Kya aap sab data reset karna chahte hain?")) {
                 data = {
                     water: 0.0, waterGoal: 2.0, ors: false, tobacco: 0, sleep: 0, sleepTime: '', wakeTime: '',
                     meals: [], selectedMealType: 'Breakfast', feedback: 'Fresh', restDay: false,
                     night: { seeds: false, skin: false, ispghol: false },
+                    chatHistory: [
+                        { sender: 'agent', text: "Salam Ali bhai! Data reset ho gaya hai. Naye सिरे se shuru karte hain!" }
+                    ],
                     nutrients: {
                         protein: { consumed: 0, goal: 65, unit: 'g' },
                         iron: { consumed: 0, goal: 18, unit: 'mg' },
@@ -238,6 +275,154 @@
                 document.getElementById('wake-time-input').value = '';
                 saveData();
             }
+        }
+
+        // 🎙️ Voice Speech Recognition
+        function startVoiceInput() {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRecognition) {
+                alert("Voice recognition is not supported in this browser.");
+                return;
+            }
+            const recognition = new SpeechRecognition();
+            recognition.lang = 'ur-PK';
+            recognition.interimResults = false;
+            recognition.maxAlternatives = 1;
+
+            const micBtn = document.getElementById('mic-btn');
+            const micText = document.getElementById('mic-text');
+
+            recognition.onstart = function() {
+                micBtn.className = "bg-red-600/80 border border-red-500 text-white text-xs px-3 py-1.5 rounded-xl font-semibold flex items-center space-x-1.5 animate-pulse shadow-md";
+                micText.innerText = "Sun raha hoon...";
+            };
+
+            recognition.onspeechend = function() { recognition.stop(); };
+
+            recognition.onresult = function(event) {
+                const speechResult = event.results[0][0].transcript;
+                document.getElementById('ai-agent-input').value = speechResult;
+                micBtn.className = "bg-indigo-950/80 border border-indigo-700/60 text-indigo-300 text-xs px-3 py-1.5 rounded-xl font-semibold flex items-center space-x-1.5 shadow-sm";
+                micText.innerText = "Bol kar batayein";
+                processAIAgentInput();
+            };
+
+            recognition.onerror = function() {
+                micBtn.className = "bg-indigo-950/80 border border-indigo-700/60 text-indigo-300 text-xs px-3 py-1.5 rounded-xl font-semibold flex items-center space-x-1.5 shadow-sm";
+                micText.innerText = "Bol kar batayein";
+            };
+
+            recognition.start();
+        }
+
+        function requestNotificationPermission() {
+            if (!("Notification" in window)) return;
+            Notification.requestPermission().then(permission => {
+                if (permission === "granted") {
+                    new Notification("Ali Health Hub", { body: "Notifications successfully enabled!" });
+                    alert("✓ Notifications active!");
+                }
+            });
+        }
+
+        function triggerBrowserNotification(title, bodyText) {
+            if (Notification.permission === "granted") {
+                new Notification(title, { body: bodyText, icon: 'uwhd5422.JPG' });
+            }
+        }
+
+        function handleKeyPress(e) { if (e.key === 'Enter') processAIAgentInput(); }
+
+        function processAIAgentInput() {
+            const inputField = document.getElementById('ai-agent-input');
+            const text = inputField.value.trim();
+            if (!text) return;
+
+            data.chatHistory.push({ sender: 'user', text: text });
+            inputField.value = '';
+
+            let agentReply = generateSmartAgentReply(text.toLowerCase());
+            data.chatHistory.push({ sender: 'agent', text: agentReply });
+
+            saveData();
+            scrollToBottomChat();
+        }
+
+        // 🧠 UPGRADED ADVANCED CONVERSATIONAL ENGINE
+        function generateSmartAgentReply(text) {
+            let actions = [];
+
+            // 1. Quick Action Triggers
+            if (text.includes('pani') || text.includes('water') || text.includes('glass')) {
+                data.water = parseFloat((data.water + 0.5).toFixed(1));
+                actions.push("💧 0.5L Paani added");
+            }
+            if (text.includes('tobacco') || text.includes('naswar') || text.includes('cigarette') || text.includes('tambaku')) {
+                data.tobacco += 1;
+                actions.push("⚠️ Tobacco logged (+1)");
+            }
+            if (text.includes('gas') || text.includes('pait') || text.includes('tezabiyat') || text.includes('acidity') || text.includes('jalan')) {
+                triggerBrowserNotification("Gas Remedy Alert", "Foran 1 chamach sonf chaba lein ya Gaviscon/ORS lein!");
+                return "Ali bhai, gas ya acidity mehsoos ho rahi hai toh foran 1 chamach sonf chaba lein ya ORS/Gaviscon lein. Dubai ki heat mein yeh masla ho jata hai, is se foran relief mil jaye ga!";
+            }
+            if (text.includes('ors') || text.includes('electrolyte')) {
+                data.ors = true;
+                actions.push("✓ ORS logged");
+            }
+
+            // 2. Explicit Meal Logging Check
+            if (text.includes('khaya') || text.includes('kha liya') || text.includes('piya') || text.includes('pe liya') || text.includes('liya hai') || text.includes('nashta kiya') || text.includes('lunch kiya') || text.includes('dinner kiya')) {
+                data.meals.push({ time: data.selectedMealType, text: text });
+                recalculateAllNutrients();
+                return `Zabardast Ali bhai! Aap ki yeh meal entry ("${text}") successfully record ho gayi hai aur aap ke protein, iron, aur biotin stats update ho gaye hain. Sehat ka yeh khayal rakhna bohot zabardast hai!`;
+            }
+
+            // 3. Conversational Topics & Advice
+            if (text.includes('kya khana') || text.includes('bhook') || text.includes('menu') || text.includes('diet') || text.includes('khane') || text.includes('nashta') || text.includes('dopahar') || text.includes('raat')) {
+                if (text.includes('chicken') || text.includes('gosht') || text.includes('meat')) {
+                    return "Chicken HVAC site ki physical recovery aur muscle strength ke liye behtareen hai Ali bhai! Is mein high-quality protein hota hai. Aap lunch ya dinner mein grill ya shorba wala chicken zaroor lein.";
+                }
+                if (text.includes('anda') || text.includes('eggs')) {
+                    return "Anday protein aur biotin ka powerhouse hain! Subah nashte mein ya din mein 2 anday khana energy aur hair/skin health ke liye bohot acha rehta hai.";
+                }
+                let hour = new Date().getHours();
+                if (hour < 11) {
+                    return "Subah ka waqt hai Ali bhai! Aap ke liye best yeh hai ke 2 anday, aik glass milk ya mango/badam shake, aur sath thori khajoor ya apple lein taake site ke liye poori energy mile.";
+                } else if (hour >= 11 && hour < 16) {
+                    return "Dopahar ka waqt hai! Protein aur iron ke liye chicken, daal, ya ghar ki roti ke sath salad aur aik glass paani/ORS zaroor lein taake dehydration na ho.";
+                } else {
+                    return "Sham ya raat ka waqt hai! Halka phulka khana lein jaise daal, sabzi ya chicken shorba. Aur sone se pehle 1 chamach Ispghol garm pani ke sath lena mat bhooliyega!";
+                }
+            }
+
+            if (text.includes('salam') || text.includes('hello') || text.includes('hi ') || text.includes('hey')) {
+                return "Walaikum Assalam Ali bhai! Main bilkul active hoon aur aap ki health monitor kar raha hoon. Bataiye aaj site ka kaisa din raha aur kya routine hai?";
+            }
+            if (text.includes('site') || text.includes('kaam') || text.includes('work') || text.includes('hvac') || text.includes('ducting') || text.includes('dubai')) {
+                return "Dubai ki garmi aur HVAC site ka kaam waqai sakht hota hai Ali bhai! Is liye hydration (paani aur ORS) aur waqt par healthy khana khane ka khas khayal rakhein taake energy down na ho.";
+            }
+            if (text.includes('thakan') || text.includes('tired') || text.includes('weak') || text.includes('kamzor') || text.includes('energy')) {
+                data.feedback = 'Tired';
+                return "Lagta hai body mein energy kam ho rahi hai. Aik glass ORS piyein, 10-15 minute shade mein rest karein, aur agar bhook hai toh khajoor ya badam lein. Sehat pehle hai!";
+            }
+            if (text.includes('neend') || text.includes('sona') || text.includes('sleep') || text.includes('raat')) {
+                return "Neend recovery ke liye sab se zaroori hai. Agar neend poori hogi toh subah fresh uthenge aur site par performance bhi behtareen rahegi!";
+            }
+            if (text.includes('namaz') || text.includes('prayer') || text.includes('dua')) {
+                return "MashaAllah! Allah aap ki ibadat aur mehnat dono qubool farmaye. Sehatmand reh kar mehnat karna hi asal kamyabi hai.";
+            }
+
+            // General fallback with contextual feedback
+            if (actions.length > 0) {
+                return `Aap ki yeh baat note kar li hai Ali bhai! (${actions.join(', ')}). Aap ki sehat aur routine bilkul track par chal rahi hai, mazeed batayein!`;
+            }
+
+            return `Aap ki baat sun li hai Ali bhai: "${text}". Main isay samajh raha hoon. Agar aap ko kisi meal ke baare mein pochna hai ya kuch log karna hai toh mujhe tafseel se batayein, main foran guide karta hoon!`;
+        }
+
+        function scrollToBottomChat() {
+            const chatContainer = document.getElementById('chat-messages');
+            chatContainer.scrollTop = chatContainer.scrollHeight;
         }
 
         function calculateSleep() {
@@ -258,14 +443,14 @@
             let p = 0, iron = 0, min = 0, fib = 0, vit = 0, biot = 0;
             data.meals.forEach(m => {
                 let txt = m.text.toLowerCase();
-                if (txt.includes('milk') || txt.includes('shake')) { p += 12; min += 25; iron += 1; biot += 5; }
+                if (txt.includes('milk') || txt.includes('shake') || txt.includes('doodh')) { p += 12; min += 25; iron += 1; biot += 5; }
                 if (txt.includes('badam') || txt.includes('date') || txt.includes('khajoor')) { p += 5; min += 20; iron += 2; biot += 8; fib += 4; }
                 if (txt.includes('mango') || txt.includes('apple') || txt.includes('fruit')) { vit += 35; fib += 4; min += 10; }
                 if (txt.includes('anda') || txt.includes('egg')) { p += 13; biot += 12; iron += 1; min += 15; }
-                if (txt.includes('roti') || txt.includes('rice')) { p += 8; fib += 6; min += 10; iron += 2; }
+                if (txt.includes('roti') || txt.includes('rice') || txt.includes('chawal')) { p += 8; fib += 6; min += 10; iron += 2; }
                 if (txt.includes('daal') || txt.includes('gosht') || txt.includes('chicken')) { p += 22; iron += 4; min += 20; fib += 5; }
                 if (txt.includes('seed') || txt.includes('chia') || txt.includes('pumpkin')) { p += 6; biot += 15; min += 25; iron += 3; fib += 6; }
-                if (!txt.includes('milk') && !txt.includes('badam') && !txt.includes('anda') && !txt.includes('roti') && !txt.includes('daal') && !txt.includes('seed') && !txt.includes('mango')) {
+                if (!txt.includes('milk') && !txt.includes('badam') && !txt.includes('anda') && !txt.includes('roti') && !txt.includes('daal') && !txt.includes('seed') && !txt.includes('mango') && !txt.includes('apple') && !txt.includes('chicken')) {
                     p += 8; min += 10; iron += 1; fib += 3;
                 }
             });
@@ -290,19 +475,15 @@
             return Math.min(100, Math.round(score));
         }
 
-        function toggleRestDay() {
-            data.restDay = !data.restDay;
-            saveData();
-        }
-
+        function toggleRestDay() { data.restDay = !data.restDay; saveData(); }
         function setFeedback(type) { data.feedback = type; saveData(); }
         function generateRecoveryTip() {
             const tipEl = document.getElementById('ai-recovery-tip');
             let tip = "";
             if (data.restDay) {
-                tip = "🏖️ Aaj aap ka Rest Day hai. Full aaram karein, hydration aur light diet par tawajah dein taake body mukammal recover ho jaye!";
+                tip = "🏖️ Aaj aap ka Rest Day hai. Full aaram karein, hydration aur light diet par tawajah dein!";
             } else if (data.feedback === 'Weak' || data.feedback === 'Tired') {
-                tip = "Aap thakan feel kar rahe hain. 1 glass paani ya ORS piyein aur proper diet lein.";
+                tip = "Aap thakan feel kar rahe hain. 1 glass ORS piyein aur thori sonf ya healthy diet lein.";
             } else {
                 tip = "Zabardast! Aap fresh hain. Apni routine ko aise hi maintain rakhein!";
             }
@@ -320,7 +501,12 @@
             else if (data.water < (data.waterGoal / 2) && hour >= 14) { triggerAlert = true; alertTitle = "💧 Hydration Warning!"; alertMsg = `Paani kam hai! 1 glass piyein.`; }
             else if (hour >= 21) { triggerAlert = true; alertTitle = "🌙 Night Routine!"; alertMsg = `Face/Mouth wash aur Seeds routine poori karein.`; }
 
-            if (triggerAlert) { banner.classList.remove('hidden'); title.innerText = alertTitle; text.innerText = alertMsg; }
+            if (triggerAlert) { 
+                banner.classList.remove('hidden'); 
+                title.innerText = alertTitle; 
+                text.innerText = alertMsg; 
+                triggerBrowserNotification(alertTitle, alertMsg);
+            }
             else { banner.classList.add('hidden'); }
         }
 
@@ -388,6 +574,17 @@
             document.getElementById('n-seeds').checked = data.night.seeds;
             document.getElementById('n-skin').checked = data.night.skin;
             document.getElementById('n-ispghol').checked = data.night.ispghol;
+
+            // Render Chat Messages
+            const chatContainer = document.getElementById('chat-messages');
+            chatContainer.innerHTML = data.chatHistory.map(msg => {
+                if (msg.sender === 'user') {
+                    return `<div class="flex justify-end"><div class="bg-indigo-600 text-white p-2.5 rounded-2xl rounded-tr-sm max-w-[85%] shadow-md leading-relaxed">${msg.text}</div></div>`;
+                } else {
+                    return `<div class="flex justify-start"><div class="bg-zinc-900 border border-zinc-800 text-zinc-200 p-2.5 rounded-2xl rounded-tl-sm max-w-[85%] shadow-md leading-relaxed"><strong class="text-indigo-400 block text-[10px] mb-0.5">AI Health Coach</strong>${msg.text}</div></div>`;
+                }
+            }).join('');
+            scrollToBottomChat();
 
             const nutContainer = document.getElementById('nutrient-bars');
             nutContainer.innerHTML = [
