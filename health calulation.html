@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Muhammad Ali - Pro Health Hub</title>
+    
+    <!-- iPhone Home Screen App Icon & PWA Meta Tags -->
+    <link rel="apple-touch-icon" href="UWHD5422.jpg">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Ali Health Hub">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .glass { background: rgba(24, 24, 27, 0.75); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.08); }
+        body {
+            padding-top: env(safe-area-inset-top);
+            padding-bottom: env(safe-area-inset-bottom);
+            padding-left: env(safe-area-inset-left);
+            padding-right: env(safe-area-inset-right);
+        }
+    </style>
+</head>
+<body class="bg-black text-zinc-100 font-sans min-h-screen p-4 sm:p-6 selection:bg-indigo-500 selection:text-white pb-20">
+
+    <div class="max-w-md mx-auto space-y-5">
+        
+        <!-- Header & Profile Card with Photo -->
+        <header class="glass rounded-3xl p-5 shadow-2xl relative overflow-hidden mt-2">
+            <div class="absolute -right-10 -top-10 w-32 h-32 bg-indigo-500/10 rounded-full blur-2xl"></div>
+            <div class="flex justify-between items-center">
+                <div class="flex items-center space-x-3.5">
+                    <img src="UWHD5422.jpg" alt="Muhammad Ali" onerror="this.src='https://via.placeholder.com/150/18181b/a1a1aa?text=Ali'" class="w-14 h-14 rounded-full object-cover border-2 border-indigo-500/60 shadow-lg">
+                    <div>
+                        <span class="text-[10px] font-semibold tracking-wider text-indigo-400 uppercase bg-indigo-950/60 px-2.5 py-1 rounded-full border border-indigo-800/50">Pro iOS Hub • Dubai HVAC</span>
+                        <h1 class="text-xl font-bold tracking-tight text-white mt-1">Muhammad Ali</h1>
+                        <p class="text-xs text-zinc-400">28 Years • 5'2" • 59 kg</p>
+                    </div>
+                </div>
+                <div id="current-date" class="text-[11px] font-medium bg-zinc-900/80 border border-zinc-800 px-3 py-1.5 rounded-xl text-zinc-300"></div>
+            </div>
+        </header>
+
+        <!-- Live Daily Recovery Score Card & Controls -->
+        <div class="glass rounded-3xl p-5 text-center relative overflow-hidden shadow-2xl border border-indigo-500/30 space-y-3">
+            <div class="absolute inset-0 bg-gradient-to-r from-indigo-500/10 to-emerald-500/10 opacity-50"></div>
+            <div class="flex justify-between items-center relative z-10 px-2">
+                <h2 class="text-xs font-bold text-zinc-400 uppercase tracking-widest">Today's Recovery Score</h2>
+                <div class="flex space-x-2">
+                    <button onclick="toggleRestDay()" id="rest-day-btn" class="bg-zinc-900 border border-zinc-800 text-[10px] font-semibold px-2.5 py-1.5 rounded-xl text-zinc-300 transition">🏖️ Rest: OFF</button>
+                    <button onclick="resetAllData()" class="bg-red-950/60 border border-red-900/60 text-[10px] font-semibold px-2.5 py-1.5 rounded-xl text-red-300 transition hover:bg-red-900/60">🔄 Reset 0</button>
+                </div>
+            </div>
+            <div id="recovery-score-display" class="text-5xl font-black text-emerald-400 my-1 relative z-10">0%</div>
+            <p id="recovery-status-text" class="text-xs text-zinc-300 relative z-10">Target Minimum: 80%</p>
+        </div>
+
+        <!-- 🧠 Daily Feedback & Smart Recovery Tips -->
+        <div class="glass rounded-2xl p-5 space-y-4 shadow-lg border border-indigo-500/20">
+            <h3 class="text-xs font-bold text-indigo-400 uppercase tracking-wider">🧠 Daily Feedback & Smart Tips</h3>
+            <div class="space-y-2">
+                <label class="text-[10px] text-zinc-400">Aaj aap kaisa feel kar rahe hain?</label>
+                <div class="grid grid-cols-3 gap-2">
+                    <button onclick="setFeedback('Fresh')" id="btn-fresh" class="bg-zinc-900 text-zinc-400 py-2 rounded-xl text-xs font-semibold transition border border-zinc-800">😊 Fresh</button>
+                    <button onclick="setFeedback('Tired')" id="btn-tired" class="bg-zinc-900 text-zinc-400 py-2 rounded-xl text-xs font-semibold transition border border-zinc-800">😐 Thakan</button>
+                    <button onclick="setFeedback('Weak')" id="btn-weak" class="bg-zinc-900 text-zinc-400 py-2 rounded-xl text-xs font-semibold transition border border-zinc-800">🤕 Weak/Dull</button>
+                </div>
+            </div>
+            <div class="bg-indigo-950/40 p-3.5 rounded-xl border border-indigo-800/50 mt-3">
+                <div class="flex items-start space-x-2.5">
+                    <span class="text-lg">💡</span>
+                    <div>
+                        <h4 class="text-[11px] font-bold text-indigo-300">Recovery Tip for You:</h4>
+                        <p id="ai-recovery-tip" class="text-[11px] text-zinc-300 mt-1 leading-relaxed">Apna daily data enter karein...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Live Smart Screen Warning Banner -->
+        <div id="smart-warning-banner" class="hidden glass border-amber-500/30 rounded-2xl p-4 shadow-xl animate-pulse">
+            <div class="flex items-start space-x-3">
+                <span class="text-xl">⚠️</span>
+                <div>
+                    <h3 id="warning-title" class="text-xs font-bold text-amber-300">Immediate Action Required</h3>
+                    <p id="warning-text" class="text-[11px] text-amber-200/80 mt-0.5">Alert detail here...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Auto-Calculated Sleep & Wake Tracker -->
+        <div class="glass rounded-2xl p-5 space-y-4 shadow-lg">
+            <div class="flex justify-between items-center">
+                <h3 class="text-xs font-bold text-emerald-400 uppercase tracking-wider">🛌 Sleep & Wake</h3>
+                <span id="calculated-sleep-hours" class="text-xs font-bold text-zinc-200">0 Hours</span>
+            </div>
+            <div class="grid grid-cols-2 gap-3 text-xs">
+                <div class="space-y-1">
+                    <label class="text-[10px] text-zinc-400">Sone ka Waqt:</label>
+                    <input type="time" id="sleep-time-input" onchange="calculateSleep()" class="w-full bg-zinc-950/80 border border-zinc-800 rounded-xl p-2.5 text-zinc-200 focus:outline-none focus:border-emerald-500">
+                </div>
+                <div class="space-y-1">
+                    <label class="text-[10px] text-zinc-400">Jaagne ka Waqt:</label>
+                    <input type="time" id="wake-time-input" onchange="calculateSleep()" class="w-full bg-zinc-950/80 border border-zinc-800 rounded-xl p-2.5 text-zinc-200 focus:outline-none focus:border-emerald-500">
+                </div>
+            </div>
+        </div>
+
+        <!-- Hydration & Tobacco Grid -->
+        <div class="grid grid-cols-2 gap-4">
+            <div class="glass rounded-2xl p-4 space-y-3 shadow-lg flex flex-col justify-between">
+                <div>
+                    <div class="flex justify-between items-center">
+                        <h3 class="text-[11px] font-bold text-zinc-400 uppercase">Hydration</h3>
+                        <div class="flex space-x-1">
+                            <button onclick="adjustWaterGoal(-0.5)" class="text-[10px] bg-zinc-900 px-1.5 py-0.5 rounded text-zinc-400 border border-zinc-800">-</button>
+                            <button onclick="adjustWaterGoal(0.5)" class="text-[10px] bg-zinc-900 px-1.5 py-0.5 rounded text-zinc-400 border border-zinc-800">+</button>
+                        </div>
+                    </div>
+                    <div class="flex items-baseline space-x-1.5 mt-1">
+                        <span id="water-count" class="font-black text-2xl text-cyan-400">0.0</span>
+                        <span class="text-xs text-zinc-400">/ <span id="water-goal-display">2.0</span> L</span>
+                    </div>
+                </div>
+                <div class="flex gap-2 pt-1">
+                    <button onclick="addWater(0.5)" class="bg-zinc-900 hover:bg-zinc-800 text-[10px] px-2 py-1 rounded-xl border border-zinc-800 font-medium text-cyan-300 w-full">+0.5L</button>
+                    <button onclick="logORS()" id="ors-btn" class="bg-cyan-950/60 text-cyan-300 text-[10px] px-2 py-1 rounded-xl border border-cyan-800/60 font-medium w-full">ORS</button>
+                </div>
+            </div>
+
+            <div class="glass rounded-2xl p-4 space-y-3 shadow-lg flex flex-col justify-between">
+                <div>
+                    <h3 class="text-[11px] font-bold text-zinc-400 uppercase">Tobacco Control</h3>
+                    <div class="flex items-baseline space-x-1.5 mt-1">
+                        <span id="tobacco-count" class="font-black text-2xl text-red-400">0</span>
+                        <span class="text-xs text-zinc-400">times</span>
+                    </div>
+                </div>
+                <div class="flex gap-2 pt-2">
+                    <button onclick="adjustTobacco(1)" class="bg-zinc-900 hover:bg-zinc-800 text-[11px] px-2.5 py-1.5 rounded-xl border border-zinc-800 font-medium text-red-300 w-full">+ Add</button>
+                    <button onclick="adjustTobacco(-1)" class="bg-zinc-900 hover:bg-zinc-800 text-[11px] px-2.5 py-1.5 rounded-xl border border-zinc-800 font-medium text-zinc-300 w-full">- Less</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Custom Meal & Nutrition Logger -->
+        <div class="glass rounded-2xl p-5 space-y-4 shadow-lg">
+            <div class="flex justify-between items-center">
+                <h3 class="text-xs font-bold text-zinc-300 uppercase tracking-wider">🍽️ Meal & Vitamin Logger</h3>
+            </div>
+            <div class="space-y-3">
+                <div class="grid grid-cols-3 gap-2">
+                    <button type="button" onclick="setMealType('Breakfast')" id="type-breakfast" class="bg-indigo-600 text-white py-2 rounded-xl text-xs font-semibold transition shadow-sm">Breakfast</button>
+                    <button type="button" onclick="setMealType('Lunch')" id="type-lunch" class="bg-zinc-900 text-zinc-400 py-2 rounded-xl text-xs font-semibold transition border border-zinc-800">Lunch</button>
+                    <button type="button" onclick="setMealType('Dinner')" id="type-dinner" class="bg-zinc-900 text-zinc-400 py-2 rounded-xl text-xs font-semibold transition border border-zinc-800">Dinner</button>
+                </div>
+                <input type="text" id="meal-input-text" placeholder="Milkshake, Badam, Anda, Roti..." class="w-full bg-zinc-950/80 border border-zinc-800 rounded-xl p-3 text-xs text-zinc-200 focus:outline-none focus:border-indigo-500 transition">
+                <button onclick="logCustomMeal()" class="w-full bg-zinc-100 text-zinc-950 font-bold py-2.5 rounded-xl text-xs hover:bg-white transition shadow-md">Add Meal</button>
+            </div>
+            <ul id="meal-list" class="space-y-2 text-xs text-zinc-300 pt-2 border-t border-zinc-800/60 max-h-32 overflow-y-auto"></ul>
+        </div>
+
+        <!-- Nutrient Breakdown -->
+        <div class="glass rounded-2xl p-5 space-y-4 shadow-lg">
+            <div class="flex justify-between items-center">
+                <h3 class="text-xs font-bold text-amber-400 uppercase tracking-wider">📊 Vitamin & Nutrient Goals</h3>
+            </div>
+            <div id="nutrient-bars" class="space-y-3 text-xs"></div>
+        </div>
+
+        <!-- Night Routine & Remedies -->
+        <div class="glass rounded-2xl p-5 space-y-3 shadow-lg">
+            <h3 class="text-xs font-bold text-indigo-400 uppercase tracking-wider">🌙 Night Routine & Remedies</h3>
+            <div class="space-y-2 text-xs">
+                <label class="flex items-center space-x-3 bg-zinc-950/50 p-3 rounded-xl border border-zinc-800/60 cursor-pointer">
+                    <input type="checkbox" id="n-skin" onclick="saveRoutines()" class="w-4 h-4 rounded bg-zinc-900 border-zinc-700 text-indigo-600 focus:ring-0">
+                    <span class="text-zinc-200">🧴 Face Wash, Serum & <strong>Mouth Wash</strong></span>
+                </label>
+                <label class="flex items-center space-x-3 bg-zinc-950/50 p-3 rounded-xl border border-zinc-800/60 cursor-pointer">
+                    <input type="checkbox" id="n-seeds" onclick="saveRoutines()" class="w-4 h-4 rounded bg-zinc-900 border-zinc-700 text-indigo-600 focus:ring-0">
+                    <span class="text-zinc-200">🫘 Pumpkin seeds & Chia seeds bhigana</span>
+                </label>
+                <label class="flex items-center space-x-3 bg-zinc-950/50 p-3 rounded-xl border border-zinc-800/60 cursor-pointer">
+                    <input type="checkbox" id="n-ispghol" onclick="saveRoutines()" class="w-4 h-4 rounded bg-zinc-900 border-zinc-700 text-indigo-600 focus:ring-0">
+                    <span class="text-zinc-200">🌿 Neem garm pani mein 1 chamach Ispghol</span>
+                </label>
+            </div>
+        </div>
+
+        <!-- Apple Notes Export Button -->
+        <button onclick="copyDailySummary()" class="w-full glass bg-indigo-950/40 hover:bg-indigo-900/40 border border-indigo-800/60 text-indigo-200 font-semibold py-3 rounded-2xl text-xs transition shadow-lg flex items-center justify-center space-x-2">
+            <span>📋 Copy Daily Summary for Apple Notes</span>
+        </button>
+
+    </div>
+
+    <script>
+        document.getElementById('current-date').innerText = new Date().toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+
+        let data = JSON.parse(localStorage.getItem('muhammadAliHealthV10')) || {
+            water: 0.0, waterGoal: 2.0, ors: false, tobacco: 0, sleep: 0, sleepTime: '', wakeTime: '',
+            meals: [], selectedMealType: 'Breakfast', feedback: 'Fresh', restDay: false,
+            night: { seeds: false, skin: false, ispghol: false },
+            nutrients: {
+                protein: { consumed: 0, goal: 65, unit: 'g' },
+                iron: { consumed: 0, goal: 18, unit: 'mg' },
+                minerals: { consumed: 0, goal: 100, unit: '%' },
+                fiber: { consumed: 0, goal: 30, unit: 'g' },
+                vitC: { consumed: 0, goal: 90, unit: 'mg' },
+                biotin: { consumed: 0, goal: 30, unit: 'mcg' }
+            }
+        };
+
+        function saveData() {
+            localStorage.setItem('muhammadAliHealthV10', JSON.stringify(data));
+            render();
+            checkSmartAIWarnings();
+            generateRecoveryTip();
+        }
+
+        function resetAllData() {
+            if (confirm("Kya aap sab data reset kar ke 0 karna chahte hain?")) {
+                data = {
+                    water: 0.0, waterGoal: 2.0, ors: false, tobacco: 0, sleep: 0, sleepTime: '', wakeTime: '',
+                    meals: [], selectedMealType: 'Breakfast', feedback: 'Fresh', restDay: false,
+                    night: { seeds: false, skin: false, ispghol: false },
+                    nutrients: {
+                        protein: { consumed: 0, goal: 65, unit: 'g' },
+                        iron: { consumed: 0, goal: 18, unit: 'mg' },
+                        minerals: { consumed: 0, goal: 100, unit: '%' },
+                        fiber: { consumed: 0, goal: 30, unit: 'g' },
+                        vitC: { consumed: 0, goal: 90, unit: 'mg' },
+                        biotin: { consumed: 0, goal: 30, unit: 'mcg' }
+                    }
+                };
+                document.getElementById('sleep-time-input').value = '';
+                document.getElementById('wake-time-input').value = '';
+                saveData();
+            }
+        }
+
+        function calculateSleep() {
+            const sleepIn = document.getElementById('sleep-time-input').value;
+            const wakeIn = document.getElementById('wake-time-input').value;
+            data.sleepTime = sleepIn; data.wakeTime = wakeIn;
+            if (sleepIn && wakeIn) {
+                let [sHour, sMin] = sleepIn.split(':').map(Number);
+                let [wHour, wMin] = wakeIn.split(':').map(Number);
+                let sTotalMins = sHour * 60 + sMin, wTotalMins = wHour * 60 + wMin;
+                if (wTotalMins < sTotalMins) wTotalMins += 24 * 60;
+                data.sleep = parseFloat(((wTotalMins - sTotalMins) / 60).toFixed(1));
+            }
+            saveData();
+        }
+
+        function recalculateAllNutrients() {
+            let p = 0, iron = 0, min = 0, fib = 0, vit = 0, biot = 0;
+            data.meals.forEach(m => {
+                let txt = m.text.toLowerCase();
+                if (txt.includes('milk') || txt.includes('shake')) { p += 12; min += 25; iron += 1; biot += 5; }
+                if (txt.includes('badam') || txt.includes('date') || txt.includes('khajoor')) { p += 5; min += 20; iron += 2; biot += 8; fib += 4; }
+                if (txt.includes('mango') || txt.includes('apple') || txt.includes('fruit')) { vit += 35; fib += 4; min += 10; }
+                if (txt.includes('anda') || txt.includes('egg')) { p += 13; biot += 12; iron += 1; min += 15; }
+                if (txt.includes('roti') || txt.includes('rice')) { p += 8; fib += 6; min += 10; iron += 2; }
+                if (txt.includes('daal') || txt.includes('gosht') || txt.includes('chicken')) { p += 22; iron += 4; min += 20; fib += 5; }
+                if (txt.includes('seed') || txt.includes('chia') || txt.includes('pumpkin')) { p += 6; biot += 15; min += 25; iron += 3; fib += 6; }
+                if (!txt.includes('milk') && !txt.includes('badam') && !txt.includes('anda') && !txt.includes('roti') && !txt.includes('daal') && !txt.includes('seed') && !txt.includes('mango')) {
+                    p += 8; min += 10; iron += 1; fib += 3;
+                }
+            });
+            data.nutrients.protein.consumed = Math.min(data.nutrients.protein.goal, p);
+            data.nutrients.iron.consumed = Math.min(data.nutrients.iron.goal, iron);
+            data.nutrients.minerals.consumed = Math.min(data.nutrients.minerals.goal, min);
+            data.nutrients.fiber.consumed = Math.min(data.nutrients.fiber.goal, fib);
+            data.nutrients.vitC.consumed = Math.min(data.nutrients.vitC.goal, vit);
+            data.nutrients.biotin.consumed = Math.min(data.nutrients.biotin.goal, biot);
+        }
+
+        function calculateOverallScore() {
+            if (data.restDay) return 100;
+            let score = 0;
+            score += Math.min(25, (data.water / data.waterGoal) * 25);
+            if (data.ors) score += 5;
+            score += Math.min(25, (data.sleep / 8.0) * 25);
+            let avgNutrientPercent = ((data.nutrients.protein.consumed / data.nutrients.protein.goal) + (data.nutrients.vitC.consumed / data.nutrients.vitC.goal) + (data.nutrients.biotin.consumed / data.nutrients.biotin.goal)) / 3;
+            score += Math.min(25, avgNutrientPercent * 25);
+            score += data.tobacco <= 2 ? 10 : Math.max(0, 10 - (data.tobacco - 2) * 3);
+            if (data.night.seeds || data.night.skin || data.night.ispghol) score += 10;
+            return Math.min(100, Math.round(score));
+        }
+
+        function toggleRestDay() {
+            data.restDay = !data.restDay;
+            saveData();
+        }
+
+        function setFeedback(type) { data.feedback = type; saveData(); }
+        function generateRecoveryTip() {
+            const tipEl = document.getElementById('ai-recovery-tip');
+            let tip = "";
+            if (data.restDay) {
+                tip = "🏖️ Aaj aap ka Rest Day hai. Full aaram karein, hydration aur light diet par tawajah dein taake body mukammal recover ho jaye!";
+            } else if (data.feedback === 'Weak' || data.feedback === 'Tired') {
+                tip = "Aap thakan feel kar rahe hain. 1 glass paani ya ORS piyein aur proper diet lein.";
+            } else {
+                tip = "Zabardast! Aap fresh hain. Apni routine ko aise hi maintain rakhein!";
+            }
+            tipEl.innerText = tip;
+        }
+
+        function checkSmartAIWarnings() {
+            const banner = document.getElementById('smart-warning-banner');
+            const title = document.getElementById('warning-title');
+            const text = document.getElementById('warning-text');
+            const hour = new Date().getHours();
+            let triggerAlert = false, alertTitle = "", alertMsg = "";
+
+            if (!data.restDay && data.tobacco > 2) { triggerAlert = true; alertTitle = "⚠️ Tobacco Alert!"; alertMsg = `Limit cross ho gayi (${data.tobacco} times).`; }
+            else if (data.water < (data.waterGoal / 2) && hour >= 14) { triggerAlert = true; alertTitle = "💧 Hydration Warning!"; alertMsg = `Paani kam hai! 1 glass piyein.`; }
+            else if (hour >= 21) { triggerAlert = true; alertTitle = "🌙 Night Routine!"; alertMsg = `Face/Mouth wash aur Seeds routine poori karein.`; }
+
+            if (triggerAlert) { banner.classList.remove('hidden'); title.innerText = alertTitle; text.innerText = alertMsg; }
+            else { banner.classList.add('hidden'); }
+        }
+
+        function saveRoutines() {
+            data.night.seeds = document.getElementById('n-seeds').checked;
+            data.night.skin = document.getElementById('n-skin').checked;
+            data.night.ispghol = document.getElementById('n-ispghol').checked;
+            saveData();
+        }
+
+        function addWater(amt) { data.water = Math.max(0, parseFloat((data.water + amt).toFixed(1))); saveData(); }
+        function adjustWaterGoal(amt) { data.waterGoal = Math.max(1.0, parseFloat((data.waterGoal + amt).toFixed(1))); saveData(); }
+        function logORS() { data.ors = !data.ors; saveData(); }
+        function adjustTobacco(amt) { data.tobacco = Math.max(0, data.tobacco + amt); saveData(); }
+        function setMealType(type) { data.selectedMealType = type; saveData(); }
+        function logCustomMeal() {
+            const input = document.getElementById('meal-input-text');
+            if (!input.value.trim()) return;
+            data.meals.push({ time: data.selectedMealType, text: input.value.trim() });
+            recalculateAllNutrients(); input.value = ''; saveData();
+        }
+        function removeMeal(index) { data.meals.splice(index, 1); recalculateAllNutrients(); saveData(); }
+        function copyDailySummary() {
+            const summary = `📅 Muhammad Ali Health Summary (${new Date().toLocaleDateString()})\n- Score: ${calculateOverallScore()}%\n- Rest Mode: ${data.restDay ? 'ON' : 'OFF'}\n- Feeling: ${data.feedback}\n- Protein: ${data.nutrients.protein.consumed}g\n- Sleep: ${data.sleep} Hrs\n- Water: ${data.water}/${data.waterGoal}L`;
+            navigator.clipboard.writeText(summary);
+            alert("✓ Daily summary Apple Notes ke liye copy ho gayi!");
+        }
+
+        function render() {
+            document.getElementById('water-count').innerText = data.water.toFixed(1);
+            document.getElementById('water-goal-display').innerText = data.waterGoal.toFixed(1);
+            document.getElementById('tobacco-count').innerText = data.tobacco;
+            document.getElementById('calculated-sleep-hours').innerText = data.sleep + " Hours";
+
+            const restBtn = document.getElementById('rest-day-btn');
+            if(data.restDay) {
+                restBtn.className = "bg-emerald-600 text-white border border-emerald-500 text-[10px] font-semibold px-2.5 py-1.5 rounded-xl transition shadow-sm";
+                restBtn.innerText = "🏖️ Rest: ON";
+            } else {
+                restBtn.className = "bg-zinc-900 border border-zinc-800 text-[10px] font-semibold px-2.5 py-1.5 rounded-xl text-zinc-300 transition";
+                restBtn.innerText = "🏖️ Rest: OFF";
+            }
+
+            if(data.sleepTime) document.getElementById('sleep-time-input').value = data.sleepTime;
+            if(data.wakeTime) document.getElementById('wake-time-input').value = data.wakeTime;
+
+            ['Fresh', 'Tired', 'Weak'].forEach(t => {
+                document.getElementById('btn-' + t.toLowerCase()).className = (t === data.feedback) ? "bg-indigo-600 text-white py-2 rounded-xl text-xs font-semibold transition shadow-md" : "bg-zinc-900 text-zinc-400 py-2 rounded-xl text-xs font-semibold transition border border-zinc-800";
+            });
+
+            ['Breakfast', 'Lunch', 'Dinner'].forEach(t => {
+                document.getElementById('type-' + t.toLowerCase()).className = (t === data.selectedMealType) ? "bg-indigo-600 text-white py-2 rounded-xl text-xs font-semibold transition shadow-sm" : "bg-zinc-900 text-zinc-400 py-2 rounded-xl text-xs font-semibold transition border border-zinc-800";
+            });
+
+            const finalScore = calculateOverallScore();
+            const scoreDisplay = document.getElementById('recovery-score-display');
+            scoreDisplay.innerText = finalScore + "%";
+            scoreDisplay.className = finalScore >= 80 ? "text-5xl font-black text-emerald-400 my-1 relative z-10" : "text-5xl font-black text-amber-400 my-1 relative z-10";
+            document.getElementById('recovery-status-text').innerText = data.restDay ? "🏖️ Rest Day Active (Full Recovery Mode)" : (finalScore >= 80 ? "✓ Zabardast! Target achieved" : "Target Minimum: 80%");
+
+            const orsBtn = document.getElementById('ors-btn');
+            orsBtn.className = data.ors ? "bg-cyan-600 text-white text-[10px] px-2.5 py-1.5 rounded-xl border border-cyan-500 font-semibold w-full" : "bg-cyan-950/60 text-cyan-300 text-[10px] px-2.5 py-1.5 rounded-xl border border-cyan-800/60 font-medium w-full";
+            orsBtn.innerText = data.ors ? "✓ ORS" : "ORS";
+
+            document.getElementById('n-seeds').checked = data.night.seeds;
+            document.getElementById('n-skin').checked = data.night.skin;
+            document.getElementById('n-ispghol').checked = data.night.ispghol;
+
+            const nutContainer = document.getElementById('nutrient-bars');
+            nutContainer.innerHTML = [
+                { key: 'protein', label: 'Protein (Physical Recovery)' },
+                { key: 'iron', label: 'Iron & Blood (Weakness)' },
+                { key: 'vitC', label: 'Vitamin C & Glow (Skin)' },
+                { key: 'biotin', label: 'Biotin & Zinc (Hairfall)' }
+            ].map(n => {
+                const item = data.nutrients[n.key];
+                const pct = Math.min(100, Math.round((item.consumed / item.goal) * 100));
+                return `
+                    <div class="space-y-1.5 bg-zinc-950/40 p-3 rounded-xl border border-zinc-800/50">
+                        <div class="flex justify-between text-[11px]">
+                            <span class="font-medium text-zinc-300">${n.label}</span>
+                            <span class="text-zinc-400">${item.consumed}/${item.goal} ${item.unit} <strong class="text-amber-400">(${pct}%)</strong></span>
+                        </div>
+                        <div class="w-full bg-zinc-900 h-2 rounded-full overflow-hidden border border-zinc-800/80">
+                            <div class="bg-gradient-to-r from-amber-500 to-amber-400 h-full rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            const mealListEl = document.getElementById('meal-list');
+            mealListEl.innerHTML = data.meals.length === 0 ? `<li class="bg-zinc-950/40 p-2 rounded-lg border border-zinc-800/50 text-zinc-500 text-center">Aaj koi meal log nahi ki gayi.</li>` :
+                data.meals.map((m, index) => `
+                    <li class="bg-zinc-950/60 p-2.5 rounded-lg border border-zinc-800/60 flex justify-between items-center text-zinc-200">
+                        <span><strong class="text-indigo-400">[${m.time}]</strong> ${m.text}</span>
+                        <button onclick="removeMeal(${index})" class="text-zinc-500 hover:text-red-400 text-xs px-1">✕</button>
+                    </li>
+                `).join('');
+        }
+
+        render(); checkSmartAIWarnings(); generateRecoveryTip();
+    </script>
+</body>
+</html>
